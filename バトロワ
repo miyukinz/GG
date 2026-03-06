@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Misaki Build & Shoot 1vs1</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script>
+      // 建築システム
+      window.addEventListener('keydown', function(e) {
+        if (e.key === 'e' || e.key === 'E') { buildWall(); }
+      });
+      window.addEventListener('contextmenu', function(e) {
+        e.preventDefault(); buildWall();
+      });
+
+      function buildWall() {
+        const scene = document.querySelector('a-scene');
+        const cam = document.querySelector('[camera]');
+        const pos = cam.getAttribute('position');
+        const rot = cam.getAttribute('rotation');
+
+        let wall = document.createElement('a-box');
+        // プレイヤーの少し前に壁を生成
+        const spawnDist = -3;
+        const x = pos.x + Math.sin(rot.y * Math.PI / 180) * spawnDist;
+        const z = pos.z + Math.cos(rot.y * Math.PI / 180) * spawnDist;
+
+        wall.setAttribute('position', `${x} 1 ${z}`);
+        wall.setAttribute('rotation', `0 ${rot.y} 0`);
+        wall.setAttribute('width', '4');
+        wall.setAttribute('height', '3');
+        wall.setAttribute('depth', '0.2');
+        wall.setAttribute('color', '#42a5f5'); // 建築の色（青）
+        wall.setAttribute('opacity', '0.7');
+        scene.appendChild(wall);
+      }
+
+      // 射撃システム
+      window.addEventListener('click', function(e) {
+        if (e.button === 0) { // 左クリック
+          const scene = document.querySelector('a-scene');
+          const cam = document.querySelector('[camera]');
+          const pos = cam.getAttribute('position');
+          
+          let bullet = document.createElement('a-sphere');
+          bullet.setAttribute('radius', '0.1');
+          bullet.setAttribute('color', '#ff5252');
+          bullet.setAttribute('position', pos);
+          // 弾を前に飛ばすアニメーション（簡易版）
+          bullet.setAttribute('velocity', '0 0 -10'); 
+          scene.appendChild(bullet);
+          
+          // 3秒後に弾を消す
+          setTimeout(() => bullet.parentNode.removeChild(bullet), 3000);
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <a-scene cursor="rayOrigin: mouse">
+      <a-sky color="#87CEEB"></a-sky>
+      <a-plane position="0 0 0" rotation="-90 0 0" width="100" height="100" color="#7BC8A4"></a-plane>
+
+      <a-entity id="rig" position="0 0 5">
+        <a-camera wasd-controls="acceleration: 20" look-controls>
+          <a-entity cursor="fuse: false" position="0 0 -1"
+                    geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
+                    material="color: white; shader: flat">
+          </a-entity>
+        </a-camera>
+      </a-entity>
+
+      <a-box id="enemy" position="0 1 -10" color="#f44336" 
+             animation="property: position; to: 5 1 -10; dur: 2000; dir: alternate; loop: true">
+      </a-box>
+
+      <a-light type="ambient" color="#FFF"></a-light>
+    </a-scene>
+  </body>
+</html>
